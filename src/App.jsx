@@ -1234,6 +1234,41 @@ export default function App() {
   const [modalState, setModalState] = useState({ open: false, type: 'demo' });
   const [scrolled, setScrolled] = useState(false);
 
+  // Pricing interactive state
+  const [billingCycle, setBillingCycle] = useState('mensual'); // 'mensual' | 'anual'
+  const [calcEmployees, setCalcEmployees] = useState(25);
+
+  const isAnnual = billingCycle === 'anual';
+  const starterBase = isAnnual ? 23 : 29;
+  const starterPerEmp = isAnnual ? 2.0 : 2.5;
+  const growthBase = isAnnual ? 47 : 59;
+  const growthPerEmp = isAnnual ? 2.8 : 3.5;
+
+  const estimatedPlan = useMemo(() => {
+    if (calcEmployees <= 15) {
+      return {
+        name: 'Starter (Pymes)',
+        total: starterBase + calcEmployees * starterPerEmp,
+        isCustom: false,
+        detail: `US$${starterBase} base + ${calcEmployees} × US$${starterPerEmp.toFixed(2)}`,
+      };
+    }
+    if (calcEmployees <= 100) {
+      return {
+        name: 'Growth (Crecimiento)',
+        total: growthBase + calcEmployees * growthPerEmp,
+        isCustom: false,
+        detail: `US$${growthBase} base + ${calcEmployees} × US$${growthPerEmp.toFixed(2)}`,
+      };
+    }
+    return {
+      name: 'Enterprise (Corporativo)',
+      total: null,
+      isCustom: true,
+      detail: 'Tarifa por volumen desde ~US$4.50 / emp.',
+    };
+  }, [calcEmployees, starterBase, starterPerEmp, growthBase, growthPerEmp]);
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', onScroll);
@@ -1315,10 +1350,11 @@ export default function App() {
       <header className={`sticky top-0 z-40 w-full transition-all duration-300 ${scrolled ? 'bg-[#F4F1DE]/90 backdrop-blur-md border-b border-[#3D405B]/10 shadow-sm' : 'bg-[#F4F1DE]'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between py-3.5">
           <a href="#"><CactusLogo size="md" /></a>
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#3D405B]/80">
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#3D405B]/80">
             <a href="#plataforma" className="hover:text-[#3D405B] transition-colors">Plataforma</a>
             <a href="#soluciones" className="hover:text-[#3D405B] transition-colors">Soluciones</a>
             <a href="#funcionalidades" className="hover:text-[#3D405B] transition-colors">Funcionalidades</a>
+            <a href="#precios" className="hover:text-[#3D405B] transition-colors">Precios</a>
             <a href="#cumplimiento" className="hover:text-[#3D405B] transition-colors">Recursos</a>
           </nav>
           <div className="hidden md:flex items-center gap-4">
@@ -1339,6 +1375,7 @@ export default function App() {
             <a href="#plataforma" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#3D405B]">Plataforma</a>
             <a href="#soluciones" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#3D405B]">Soluciones</a>
             <a href="#funcionalidades" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#3D405B]">Funcionalidades</a>
+            <a href="#precios" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#3D405B]">Precios</a>
             <a href="#cumplimiento" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#3D405B]">Recursos</a>
             <div className="pt-3 border-t border-[#3D405B]/10 flex flex-col gap-2.5">
               <button onClick={() => openModal('login')} className="w-full py-2.5 rounded-xl border border-[#3D405B]/20 text-sm font-semibold text-[#3D405B]">Iniciar sesión</button>
@@ -1400,98 +1437,225 @@ export default function App() {
         </div>
       </section>
 
-      {/* FUNCIONALIDADES */}
-      <section id="funcionalidades" className="py-20 bg-[#F4F1DE]">
+      {/* PRECIOS / PRICING */}
+      <section id="precios" className="py-20 bg-white border-y border-[#3D405B]/8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mx-auto text-center mb-14">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#E07A5F]">Módulos de la propuesta</span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-[#3D405B] tracking-tight">Todo lo que necesitas para gestionar tu equipo.</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {modules.map((mod, idx) => {
-              const Icon = mod.icon;
-              return (
-                <div key={idx} className={`p-6 rounded-2xl bg-white border transition-all hover:shadow-lg ${mod.highlight ? 'border-[#81B29A] ring-1 ring-[#81B29A]/30' : 'border-[#3D405B]/10'}`}>
-                  <div className="flex items-center justify-between mb-5">
-                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${mod.highlight ? 'bg-[#81B29A] text-white' : 'bg-[#F4F1DE] text-[#3D405B]'}`}><Icon className="w-5 h-5" /></div>
-                    {mod.highlight && <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#81B29A]/15 text-[#527C68]">Enfoque RD</span>}
-                  </div>
-                  <h3 className="text-lg font-bold text-[#3D405B] mb-4">{mod.title}</h3>
-                  <ul className="space-y-2.5">
-                    {mod.items.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-sm text-[#252525]/75"><Check className="w-4 h-4 text-[#81B29A] shrink-0 mt-0.5" /><span>{item}</span></li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+          <div className="max-w-2xl mx-auto text-center mb-10">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#527C68]">Precios</span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-[#3D405B] tracking-tight">
+              Planes transparentes que crecen con tu equipo.
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#252525]/70">
+              Precios en USD más ITBIS. Sin costos ocultos ni contratos forzosos.
+            </p>
 
-      {/* GESTIÓN LABORAL DOMINICANA */}
-      <section id="cumplimiento" className="py-20 bg-[#3D405B] text-[#F4F1DE] relative overflow-hidden">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-5 space-y-5">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#81B29A]/20 text-[#F2CC8F] text-xs font-semibold"><Globe className="w-3.5 h-3.5" /> República Dominicana</span>
-            <h2 className="text-3xl sm:text-4xl font-bold leading-tight text-white">Conoce las particularidades de la gestión laboral dominicana.</h2>
-            <p className="text-base text-[#F4F1DE]/80 leading-relaxed">Desde la administración de nómina hasta las obligaciones laborales, CactusRD busca simplificar los procesos que hacen única la gestión de Recursos Humanos en República Dominicana.</p>
-            <button onClick={() => openModal('login')} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#F2CC8F] hover:bg-[#e8be76] text-[#3D405B] text-sm font-bold transition-all cursor-pointer">
-              Explorar en App Demo <ArrowRight className="w-4 h-4" />
-            </button>
+            {/* Billing Cycle Toggle */}
+            <div className="mt-7 inline-flex items-center p-1.5 rounded-2xl bg-[#F4F1DE] border border-[#3D405B]/10">
+              <button
+                onClick={() => setBillingCycle('mensual')}
+                className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  !isAnnual
+                    ? 'bg-white text-[#3D405B] shadow-sm'
+                    : 'text-[#3D405B]/65 hover:text-[#3D405B]'
+                }`}
+              >
+                Mensual
+              </button>
+              <button
+                onClick={() => setBillingCycle('anual')}
+                className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  isAnnual
+                    ? 'bg-[#3D405B] text-white shadow-sm'
+                    : 'text-[#3D405B]/65 hover:text-[#3D405B]'
+                }`}
+              >
+                Anual
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isAnnual ? 'bg-[#81B29A] text-white' : 'bg-[#E07A5F]/15 text-[#E07A5F]'}`}>
+                  Ahorra 20%
+                </span>
+              </button>
+            </div>
           </div>
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {drComplianceItems.map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <div key={idx} className={`p-5 rounded-2xl bg-white/6 border border-white/10 ${idx === 4 ? 'sm:col-span-2' : ''}`}>
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-[#81B29A]/20 text-[#81B29A] flex items-center justify-center shrink-0"><Icon className="w-5 h-5" /></div>
-                    <div><h3 className="text-base font-bold text-white">{item.title}</h3><p className="text-sm text-[#F4F1DE]/75 mt-1 leading-relaxed">{item.desc}</p></div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
 
-      {/* PRODUCT SHOWCASE */}
-      <section id="plataforma" className="py-20 bg-white border-b border-[#3D405B]/8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mx-auto text-center mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#527C68]">Experiencia de producto</span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-[#3D405B] tracking-tight">Una plataforma. Una visión completa de tu equipo.</h2>
-          </div>
-          <ProductShowcaseTabs />
-        </div>
-      </section>
-
-      {/* PERFILES */}
-      <section id="soluciones" className="py-20 bg-[#F4F1DE]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mx-auto text-center mb-14">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#E07A5F]">Soluciones</span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-[#3D405B] tracking-tight">Para empresas que quieren gestionar mejor su talento.</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {companyProfiles.map((profile, idx) => {
-              const Icon = profile.icon;
-              return (
-                <div key={idx} className="p-7 rounded-2xl bg-white border border-[#3D405B]/10 flex flex-col justify-between hover:shadow-lg transition-all">
-                  <div>
-                    <div className="w-12 h-12 rounded-xl bg-[#3D405B] text-[#F2CC8F] flex items-center justify-center mb-5"><Icon className="w-6 h-6" /></div>
-                    <h3 className="text-xl font-bold text-[#3D405B] mb-2.5">{profile.title}</h3>
-                    <p className="text-sm text-[#252525]/70 leading-relaxed mb-6">{profile.desc}</p>
-                  </div>
-                  <ul className="space-y-2 pt-4 border-t border-[#3D405B]/8">
-                    {profile.points.map((pt, i) => (
-                      <li key={i} className="flex items-center gap-2 text-xs font-semibold text-[#3D405B]"><span className="w-1.5 h-1.5 rounded-full bg-[#81B29A]" />{pt}</li>
-                    ))}
-                  </ul>
+          {/* Pricing Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+            {/* Starter */}
+            <div className="p-7 rounded-2xl bg-[#F4F1DE]/30 border border-[#3D405B]/12 flex flex-col justify-between hover:shadow-md transition-all">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-xl font-bold text-[#3D405B]">Starter (Pymes)</h3>
+                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white text-[#3D405B]/75 border border-[#3D405B]/10">
+                    1–15 emp.
+                  </span>
                 </div>
-              );
-            })}
+                <p className="text-xs text-[#252525]/65 mb-6">Ideal para equipos pequeños que desean ordenar su operación de RRHH.</p>
+                <div className="pb-6 border-b border-[#3D405B]/10">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-4xl font-extrabold text-[#3D405B]">US${starterBase}</span>
+                    <span className="text-sm font-medium text-[#252525]/60">/ mes base</span>
+                  </div>
+                  <p className="text-xs font-semibold text-[#527C68] mt-1.5">
+                    + US${starterPerEmp.toFixed(2)} por empleado {isAnnual ? '(facturación anual)' : ''}
+                  </p>
+                </div>
+                <ul className="mt-6 space-y-3 text-sm text-[#252525]/80">
+                  {[
+                    'Expedientes digitales',
+                    'Vacaciones y permisos',
+                    'Nómina básica RD',
+                    '2 usuarios administradores',
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 text-[#81B29A] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <button
+                onClick={() => openModal('demo')}
+                className="mt-8 w-full py-3 px-4 rounded-xl border border-[#3D405B]/20 hover:border-[#3D405B] bg-white text-[#3D405B] text-sm font-semibold transition-all cursor-pointer"
+              >
+                Solicitar demo
+              </button>
+            </div>
+
+            {/* Growth (Highlighted) */}
+            <div className="relative p-7 rounded-2xl bg-white border-2 border-[#81B29A] shadow-xl flex flex-col justify-between ring-1 ring-[#81B29A]/25">
+              <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[#E07A5F] text-white text-[11px] font-bold tracking-wide shadow-sm">
+                Más popular
+              </span>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-xl font-bold text-[#3D405B]">Growth (Crecimiento)</h3>
+                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#81B29A]/15 text-[#527C68]">
+                    16–100 emp.
+                  </span>
+                </div>
+                <p className="text-xs text-[#252525]/65 mb-6">Todo lo necesario para automatizar nómina y cumplimiento laboral dominicano.</p>
+                <div className="pb-6 border-b border-[#3D405B]/10">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-4xl font-extrabold text-[#3D405B]">US${growthBase}</span>
+                    <span className="text-sm font-medium text-[#252525]/60">/ mes base</span>
+                  </div>
+                  <p className="text-xs font-semibold text-[#527C68] mt-1.5">
+                    + US${growthPerEmp.toFixed(2)} por empleado {isAnnual ? '(facturación anual)' : ''}
+                  </p>
+                </div>
+                <ul className="mt-6 space-y-3 text-sm text-[#252525]/80">
+                  {[
+                    'Todo lo de Starter',
+                    'Cumplimiento RD completo (TSS, DGT-2/DGT-3)',
+                    'Regalía pascual, prestaciones y hojas de cierre',
+                    'Reclutamiento Kanban',
+                    'Reportes y analítica',
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 text-[#527C68] shrink-0 mt-0.5" />
+                      <span className={i === 1 ? 'font-semibold text-[#3D405B]' : ''}>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <button
+                onClick={() => openModal('demo')}
+                className="mt-8 w-full py-3 px-4 rounded-xl bg-[#81B29A] hover:bg-[#527C68] text-white text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                Solicitar demo
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Enterprise */}
+            <div className="p-7 rounded-2xl bg-[#F4F1DE]/30 border border-[#3D405B]/12 flex flex-col justify-between hover:shadow-md transition-all">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-xl font-bold text-[#3D405B]">Enterprise (Corporativo)</h3>
+                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white text-[#3D405B]/75 border border-[#3D405B]/10">
+                    100+ emp.
+                  </span>
+                </div>
+                <p className="text-xs text-[#252525]/65 mb-6">Para organizaciones con múltiples sucursales y necesidades avanzadas.</p>
+                <div className="pb-6 border-b border-[#3D405B]/10">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-3xl font-extrabold text-[#3D405B]">A cotizar</span>
+                  </div>
+                  <p className="text-xs font-semibold text-[#3D405B]/70 mt-2">
+                    Desde ~US$4.50 / emp. con tarifa por volumen
+                  </p>
+                </div>
+                <ul className="mt-6 space-y-3 text-sm text-[#252525]/80">
+                  {[
+                    'Multi-empresa y sucursales',
+                    'Integraciones bancarias y ERP',
+                    'Soporte prioritario',
+                    'Onboarding guiado y SLA',
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 text-[#81B29A] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <button
+                onClick={() => openModal('demo')}
+                className="mt-8 w-full py-3 px-4 rounded-xl bg-[#3D405B] hover:bg-[#3D405B]/90 text-white text-sm font-semibold transition-all cursor-pointer"
+              >
+                Contactar al equipo
+              </button>
+            </div>
+          </div>
+
+          {/* Interactive Quick Estimator Calculator */}
+          <div className="mt-10 max-w-4xl mx-auto p-6 sm:p-8 rounded-2xl bg-[#F4F1DE]/65 border border-[#3D405B]/12">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="flex-1 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="emp-slider" className="text-sm font-bold text-[#3D405B]">
+                    Calculadora rápida: ¿cuántos empleados tienes?
+                  </label>
+                  <span className="px-3 py-1 rounded-lg bg-[#3D405B] text-[#F2CC8F] text-sm font-bold">
+                    {calcEmployees} {calcEmployees === 120 ? '+' : ''} emp.
+                  </span>
+                </div>
+                <input
+                  id="emp-slider"
+                  type="range"
+                  min={5}
+                  max={120}
+                  step={1}
+                  value={calcEmployees}
+                  onChange={(e) => setCalcEmployees(Number(e.target.value))}
+                  className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-[#3D405B]/15 accent-[#81B29A]"
+                />
+                <div className="flex justify-between text-[11px] font-medium text-[#252525]/55">
+                  <span>5</span>
+                  <span>15 (Starter)</span>
+                  <span>50</span>
+                  <span>100 (Growth)</span>
+                  <span>120+</span>
+                </div>
+              </div>
+
+              <div className="md:w-72 p-5 rounded-xl bg-white border border-[#3D405B]/10 shadow-sm text-center md:text-left shrink-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#527C68]">
+                  Plan sugerido: {estimatedPlan.name}
+                </p>
+                {estimatedPlan.isCustom ? (
+                  <p className="text-2xl font-extrabold text-[#3D405B] mt-1">A cotizar</p>
+                ) : (
+                  <p className="text-3xl font-extrabold text-[#3D405B] mt-1">
+                    US${estimatedPlan.total.toFixed(2)}
+                    <span className="text-xs font-medium text-[#252525]/55"> / mes</span>
+                  </p>
+                )}
+                <p className="text-[11px] text-[#252525]/60 mt-1">{estimatedPlan.detail}</p>
+              </div>
+            </div>
+            <p className="mt-4 pt-3 border-t border-[#3D405B]/8 text-[11px] text-[#252525]/60 text-center md:text-left">
+              Onboarding opcional (migración inicial de empleados y configuración TSS/DGT): pago único de <strong>US$150–US$500</strong> según tamaño, <strong>exonerado en el plan anual</strong>.
+            </p>
           </div>
         </div>
       </section>
@@ -1517,6 +1681,13 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-8 border-b border-[#3D405B]/10">
             <CactusLogo size="md" />
+            <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-[#3D405B]/75">
+              <a href="#plataforma" className="hover:text-[#3D405B] transition-colors">Plataforma</a>
+              <a href="#soluciones" className="hover:text-[#3D405B] transition-colors">Soluciones</a>
+              <a href="#funcionalidades" className="hover:text-[#3D405B] transition-colors">Funcionalidades</a>
+              <a href="#precios" className="hover:text-[#3D405B] transition-colors">Precios</a>
+              <a href="#cumplimiento" className="hover:text-[#3D405B] transition-colors">Recursos</a>
+            </div>
             <p className="text-sm font-semibold text-[#527C68]">People. Culture. Growth.</p>
           </div>
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#252525]/60">
